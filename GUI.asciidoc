@@ -1,0 +1,102 @@
+## GUI
+There are 4 features that you can use to customise your GUI.
+
+**1. InventoryBuilder**
+
+The inventory Builder creates a Bukkit Inventory. It is fairly basic.
+For example, to create a <u>6-row</u> Inventory with the title "Sample GUI",
+```
+InventoryBuilder
+    .create()
+    .rows(6)
+    .title("Sample GUI")
+```
+You can also create an inventory based on an inventory type like HOPPER.
+```
+InventoryBuilder
+    .create()
+    .inventoryType(InventoryType.HOPPER)
+    .title("Sample GUI")
+```
+**NOTE:**Changing the rows will not change the size if the inventory type is set.
+
+
+**2. GUIBuilder**
+
+There are 2 main types of GUIBuilder. Global and Private. Global should be used if the contents of the inventory are shared between multiple people. PrivateGUIBuilder allows for more customizability. These classes are heavily reliant on GUI templates. Classes(GUI Builders) that implements GUIButtonImp supports buttons. 
+
+For example, 
+```
+GlobalGUIBuilder
+    .create(InventoryBuilder
+        .create()
+        .rows(6)
+        .build()
+    ).clickListener(EventBuilder
+        .handle(event -> {
+            event.setCancelled(true);
+    })
+    ).open(player);
+```
+PrivateGUIBuilder works very similarly to GlobalGUIBuilder. PrivateGUIBuilders works by using the input InventoryBuilder to create new inventories when you use #open(Player)
+```
+PrivateGUIBuilder
+    .create(InventoryBuilder
+        .create()
+        .rows(6)
+    ).clickListener(EventBuilder
+        .listen(InventoryClickEvent.class)
+        .handle(event -> {
+            event.setCancelled(true);
+    })
+    ).open(player);
+```
+
+
+**3. Templates**
+
+Templates are designed to be extensively used for the following:
+
+ - To be reused over different GUIBuilders. 
+
+ - To be dynamic, adapting to the user's needs (i.e. Settings).
+
+For example, the paginated GUI system relies on templates. The template that it is reliant on are called GUISubCollectionTemplate (classes that extends AbstractGUISubCollectionTemplate)
+``` 
+PaginatedGUI ui = new PaginatedGUI(InventoryBuilder
+    .create()
+    .rows(6)
+    .title("Paginated"));
+    ui.clickListener(EventBuilder.listen(InventoryClickEvent.class).handle(event -> {
+        event.setCancelled(true);
+    }
+));
+MiddleGUITemplate middleGUITemplate = new MiddleGUITemplate(2,4); //MiddleGUITemplate arranges the subcollection items. The class extends                                 AbstractGUISubCollectionTemplate
+for (int i = 0; i < 10000; i++) {
+    middleGUITemplate.add(new ItemStack(Material.DIAMOND_AXE));
+}
+ui.template(middleGUITemplate);
+```
+
+
+**4. Buttons**
+
+Buttons have 2 parts. 
+
+ - Buttons
+
+ - Button
+
+'**Buttons** is just a collection of **Button** and handles click events. Do note that you have to add a **#clickEvent** in order for buttons to be handled.
+```
+Buttons buttons = new Buttons();
+buttons.addItems(new PageButton(0, ItemBuilder.of(Material.REDSTONE_BLOCK).name("&c&lLast page {PAGE}").lore("&7Total pages &f{LAST_PAGE}").build(), -1),
+                new PageButton(8, ItemBuilder.of(Material.EMERALD_BLOCK).name("&a&lNext page {PAGE}").lore("&7Total pages &f{LAST_PAGE}").build(), 1),
+                new Button(4, ItemBuilder.of(Material.EMERALD_BLOCK).name("&e&lSay Something!").lore("&7Click me to say smth", "&dLol").build(), (clickedItem, inventory, inventoryView, guiBuilder) -> {
+                    Bukkit.broadcastMessage("Test");
+    })
+);
+...
+ui.setButtons(buttons);      
+```
+
