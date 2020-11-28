@@ -18,7 +18,7 @@ Make sure to use file#saveFile() when you are done.
 By default, Bukkit provides a YML Configuration system. However, it does not allow for too much direct intervention. 
 
 With the aid of a parsing system and abstraction, you can create your own file editors with your own parsers.
-This can be useful for parsing things like Crates.
+This can be useful for parsing things like Crates. DO NOTE THAT THIS SYSTEM DOES NOT SUPPORT COMMENTING!
 
 To start, you need to instantiate Configuration.
 The first argument is the file path/name. The second argument is the plugin file should the file be stored in the plugin's folder instead. If you specify null, it will be directly created in the Universal plugin folder (By default, Acrylic). If you leave out the second argument, the file will be placed relative to the main server file. 
@@ -59,6 +59,29 @@ If you do not specify a valid variable type or if you do not specify one, it wil
 
 
 Variable type specification by default only(excluding tags) supports variable declaration.
+
+**Floats and Doubles** support decimal place parsing. Just specify the amount of d.p. with <>. For example, (float)<4> for 4 decimal place.
+
+You can specify a weighted variable by using the '%' sign and separated by a ','.
+For example, 
+```
+  variables:
+    sample: (int)2%1,5%2,3%3
+```
+The value of 'sample' has a 1/5 probability of being a 1, 1/2 probability of being a 2, and 3/10 probability of being a 3.
+
+Numeric variables support a few other operations. 
+You can use '-' to provide a range. For example, 
+```
+  variables:
+    sample: (int)2%1-4,5%7-10,3%30-40
+```
+
+You can use '|' to provide a set of possible numbers. For example, 
+```
+  variables:
+    sample: (int)1|2|4,4|10|14
+```
 
 As NBT Tags have various specifications like int, boolean, string etc..., you are required to declare the tag type.
 ```
