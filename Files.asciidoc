@@ -1,0 +1,86 @@
+## Files
+This library offers a file system that relies on the Jackson API.
+
+You can simply add a file by instantiating either YMLFile or JSONFile (More file types will be added and supported in the future.). There will be a file factory method added in the future to create a centralised file creation system. 
+
+After creation, you need to use #addFileEditor().
+
+```
+JSONFile jsonFile = new JSONFile("hello/test.json");
+jsonFile.addFileEditor();
+```
+
+You can use jsonFile.getFileEditor() to add, remove, or modify any file attributes you want. 
+Make sure to use file#saveFile() when you are done.
+
+**Configuration System**
+
+By default, Bukkit provides a YML Configuration system. However, it does not allow for too much direct intervention. 
+
+With the aid of a parsing system and abstraction, you can create your own file editors with your own parsers.
+This can be useful for parsing things like Crates.
+
+To start, you need to instantiate Configuration.
+The first argument is the file path/name. The second argument is the plugin file should the file be stored in the plugin's folder instead. If you specify null, it will be directly created in the Universal plugin folder (By default, Acrylic). If you leave out the second argument, the file will be placed relative to the main server file. 
+
+You can use #loadFromResource(plugin) instead of #addFileEditor(). This method retrieves the file from the resource folder of the plugin. Refer to https://github.com/Acrylic125/AcrylicMinecraftLib/tree/master/Acrylic/src/main/resources for an example.
+```
+Configuration configuration = new Configuration("tests/itemtest.yml", null); 
+configuration.loadFromResources(Universal.getPlugin());
+```
+
+Like before, you can edit the file with #getFileEditor() and #saveFile().
+
+**Parsers**
+
+Parsers in this context transform any file data directly to the object. By default, there is an item parser. 
+
+You can specify variables for a more dynamic item. Do note you need to be careful when specifying the variable types. If specified incorrectly, refer to the console for more information.
+
+The following is a list of variable types:
+
+**(long)** - Integers/Whole numbers 
+
+**(int)** - Integers/Whole numbers
+
+**(short)** - Integers/Whole numbers
+
+**(byte)** - Integers/Whole numbers
+
+**(double)** - Non whole numbers
+
+**(float)** - Non whole numbers
+
+**(boolean)** - True/False
+
+
+If you do not specify a valid variable type or if you do not specify one, it will automatically turn into a String or text.
+
+
+
+Variable type specification by default only(excluding tags) supports variable declaration.
+
+As NBT Tags have various specifications like int, boolean, string etc..., you are required to declare the tag type.
+```
+example_item:
+  variables:
+    quantity: (int)4-20,4%1-2
+    success: (float)<2>1-100
+    power: (int)5%1|2,3%4-5,1%11-13,0.5%20|25
+  item:
+    name: "&b&l@power% Power"
+    quantity: "@quantity"
+    material: DIAMOND
+    damage: 0
+    lore:
+      - "&7Grants &a&l+@power%&r&7 to all enchants."
+      - ""
+      - "&7Drag and Drop to apply"
+      - "&a&lSuccess Rate: @success%"
+    enchants:
+      DAMAGE_ALL: 5
+    tags:
+      test:
+        sample_string_tag: "Hello! This tag is in the test compound."
+      percentage_variable_sample: (float)"@success"
+```
