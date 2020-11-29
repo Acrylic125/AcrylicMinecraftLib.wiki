@@ -123,3 +123,133 @@ example_item:
         sample_string_tag: "Hello! This tag is in the test compound."
       percentage_variable_sample: (float)"@success"
 ```
+
+**GUI PARSER**
+
+As of Version 1.1b, there is a GUI Parser.
+
+
+The time to parse will be longer, however, it is still relatively quick. 
+
+As usual, you can declare variables. Do note that not all attributes share these variables. For instance, the items, buttons, and sub collection items.
+
+Please refer to https://github.com/Acrylic125/AcrylicMinecraftLib/wiki/GUI for more information.
+
+The following is a relatively full rundown of the GUI parser. 
+```
+example_1:
+  variables:
+    rows: (int)4-6
+    quantity: (int)4-20,4%1-2
+  gui:
+    rows: "@rows"
+    title: "&b&lExample GUI 1"
+    style: PAGINATED #PRIVATE, GLOBAL
+    template:
+      type: MIDDLE #NORMAL #SUBCOLLECION
+      starting-row: 2
+      last-row: 2
+    items:
+      help_item:
+        slot: 7
+        item:
+          name: "&b&lHow to Use:"
+          lore:
+            - "&7You just click!"
+          quantity: 1
+          material: BOOK
+      sample_item:
+        slot: 2
+        item:
+          name: "&3&lHow to Manage?"
+          lore:
+            - "&7Left Click to manage"
+            - ""
+            - "&7By managing, you activate this!"
+          quantity: 1
+          material: COMPASS
+    sub-collection-items:
+      item_1:
+        item:
+          name: "Item 1"
+          quantity: 1
+          material: DIAMOND
+      item_2:
+        item:
+          name: "&bItem 2"
+          quantity: 5
+          material: DIAMOND
+      item_3:
+        item:
+          name: "&bItem 3"
+          quantity: 1
+          material: IRON_INGOT
+      item_4:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_INGOT
+      item_5:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_INGOT
+      item_6:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_INGOT
+      item_7:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_INGOT
+      item_8:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_INGOT
+      item_9:
+        item:
+          name: "&bItem 4"
+          quantity: 1
+          material: IRON_BLOCK
+      item_10:
+        item:
+          name: "&bItem 4"
+          quantity: 10
+          material: GOLD_INGOT
+    buttons:
+      test_button:
+        type: NONE
+        slot: 22
+        player-commands:
+          - "shout %player%"
+        console-commands:
+          - "w %player% Hello"
+        messages:
+          - "&eGood evening %player%!"
+        broadcast:
+          - "&b%player% is a pro!"
+        item:
+          name: "&4&lClick to execute commands"
+          quantity: 1
+          material: TNT
+      next_page_button:
+        type: PAGE_BUTTON
+        page-flip-by: 1
+        slot: 8
+        item:
+          name: "&a&lNext Page >> ({PAGE})"
+          quantity: 1
+          material: ARROW
+      last_page_button:
+        type: PAGE_BUTTON
+        page-flip-by: -1
+        slot: 0
+        item:
+          name: "&c&lLast Page << ({PAGE})"
+          quantity: 1
+          material: ARROW
+```
+
