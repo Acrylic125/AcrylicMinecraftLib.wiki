@@ -254,6 +254,7 @@ example_1:
 ```
 
 **Config Loader**
+
 The config loader makes use of 2 custom annotations, Configurable and ConfigValue.
 
 @ConfigValue is used to aid in the declaration and retrieval of either default or config variables. 
@@ -289,7 +290,9 @@ public abstract class Animal {
 }
 ```
 @ConfigValue has 2 definable properties:
+
 - path : The path of the variable.
+
 - isDefaultValue (OPTIONAL) : Whether it should be a predefined value in the config if the config does not already have a value specified for that variable. NOTE: IT DOES NOT WORK WITH NULL VALUES!
 
 The Dog class (Sample Instance class)
@@ -317,10 +320,15 @@ public class Dog extends Animal {
 }
 ```
 @Configurable has 5 definable properties:
+
 - filePath : The path of the file when this configurable class instance gets loaded.
+
 - plugin (OPTIONAL) : The file path relative to the specified plugin.
+
 - resourcePlugin (NEEDED IF YOU ARE USING THE RESOURCE SYSTEM) : The plugin's resources if this file is being referenced from it.
+
 - resourcePath (OPTIONAL) : The resource file path relative to the resource path of the resource plugin.
+
 - loadWithParent (OPTIONAL) : Whether the subclasses/superclasses should be accessed by the config loader.
 
 In the main class,
@@ -340,7 +348,7 @@ There are 2 types of loaders, static and object.
 
 The static loader only permits static values to be affected whereas the object loader only affects the input objects provided in the argument. Do note that if each object has a specific path leading to the object:
 i.e. 
-```
+```yml
 DogA:
   name: "A"
   say: "BARK!"
