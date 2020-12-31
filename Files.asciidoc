@@ -5,7 +5,7 @@ You can simply add a file by instantiating either YMLFile or JSONFile (More file
 
 After creation, you need to use #addFileEditor().
 
-```
+```java
 JSONFile jsonFile = new JSONFile("hello/test.json");
 jsonFile.addFileEditor();
 ```
@@ -24,7 +24,7 @@ To start, you need to instantiate Configuration.
 The first argument is the file path/name. The second argument is the plugin file should the file be stored in the plugin's folder instead. If you specify null, it will be directly created in the Universal plugin folder (By default, Acrylic). If you leave out the second argument, the file will be placed relative to the main server file. 
 
 You can use #loadFromResource(plugin) instead of #addFileEditor(). This method retrieves the file from the resource folder of the plugin. Refer to https://github.com/Acrylic125/AcrylicMinecraftLib/tree/master/Acrylic/src/main/resources for an example.
-```
+```java
 Configuration configuration = new Configuration("tests/itemtest.yml", null); 
 configuration.loadFromResources(Universal.getPlugin());
 ```
@@ -64,7 +64,7 @@ Variable type specification by default only(excluding tags) supports variable de
 
 You can specify a weighted variable by using the '%' sign and separated by a ','.
 For example, 
-```
+```yml
   variables:
     sample: (int)2%1,5%2,3%3
 ```
@@ -72,20 +72,20 @@ The value of 'sample' has a 1/5 probability of being a 1, 1/2 probability of bei
 
 Numeric variables support a few other operations. 
 You can use '-' to provide a range. For example, 
-```
+```yml
   variables:
     sample: (int)2%1-4,5%7-10,3%30-40
 ```
 
 You can use '|' to provide a set of possible numbers. For example, 
-```
+```yml
   variables:
     sample: (int)1|2|4,4|10|14
 ```
 
 
 To use variables, use the '@' symbol in front of the variable name. For example,
-```
+```yml
 example_item:
   variables:
     quantity: (int)4-20,4%1-2
@@ -100,7 +100,7 @@ example_item:
 
 
 As NBT Tags have various specifications like int, boolean, string etc..., you are required to declare the tag type.
-```
+```yml
 example_item:
   variables:
     quantity: (int)4-20,4%1-2
@@ -136,7 +136,7 @@ As usual, you can declare variables. Do note that not all attributes share these
 Please refer to https://github.com/Acrylic125/AcrylicMinecraftLib/wiki/GUI for more information.
 
 The following is a relatively full rundown of the GUI parser. 
-```
+```yml
 example_1:
   variables:
     rows: (int)4-6
@@ -252,4 +252,103 @@ example_1:
           quantity: 1
           material: ARROW
 ```
+
+**Config Loader**
+The config loader makes use of 2 custom annotations, Configurable and ConfigValue.
+
+@ConfigValue is used to aid in the declaration and retrieval of either default or config variables. 
+@Configurable is used to declare classes as being a configuration class. 
+
+Making use of the following example, I will be describing how the annotations can be used.
+
+Animal (Abstract Class)
+```java
+public abstract class Animal {
+
+    @ConfigValue(path = "main-dog-name")
+    public static String MAIN_DOG_NAME = "GayBoy";
+
+    @ConfigValue(path = "name")
+    private String name;
+    @ConfigValue(path = "age")
+    private int age = 10;
+
+    public Animal(String name) {
+        this.name = name;
+    }
+
+    public abstract String say();
+
+    @Override
+    public String toString() {
+        return "Animal{" +
+                "name='" + name + '\'' +
+                ", age=" + age +
+                '}';
+    }
+}
+```
+@ConfigValue has 2 definable properties:
+- path : The path of the variable.
+- isDefaultValue (OPTIONAL) : Whether it should be a predefined value in the config if the config does not already have a value specified for that variable. NOTE: IT DOES NOT WORK WITH NULL VALUES!
+
+The Dog class (Sample Instance class)
+```java
+@Configurable(
+        filePath = "test/doggo.yml",
+        plugin = "Acrylic",
+        resourcePlugin = "Acrylic",
+        resourcePath = "animals/animaltest.yml",
+        loadWithParentClass = true
+)
+public class Dog extends Animal {
+
+    @ConfigValue(path = "say")
+    private String say = "BARK!";
+
+    public Dog(String name) {
+        super(name);
+    }
+
+    @Override
+    public String say() {
+        return say;
+    }
+}
+```
+@Configurable has 5 definable properties:
+- filePath : The path of the file when this configurable class instance gets loaded.
+- plugin (OPTIONAL) : The file path relative to the specified plugin.
+- resourcePlugin (NEEDED IF YOU ARE USING THE RESOURCE SYSTEM) : The plugin's resources if this file is being referenced from it.
+- resourcePath (OPTIONAL) : The resource file path relative to the resource path of the resource plugin.
+- loadWithParent (OPTIONAL) : Whether the subclasses/superclasses should be accessed by the config loader.
+
+In the main class,
+```java
+Dog a = new Dog("A");
+Dog b = new Dog("b");
+Dog c = new Dog("c");
+Dog d = new Dog("d");
+ConfigLoader<Dog> configLoader = ConfigLoader.getObjectLoader(Dog.class);
+configLoader.loadObjectPathPairThenSave(
+    ObjectPathPair.of(a, "DogA"), ObjectPathPair.of(b, "DogB"), ObjectPathPair.of(c, "DogC"), ObjectPathPair.of(d, "DogD")
+);
+configLoader.staticLoadThenSave();
+Bukkit.broadcastMessage(a + " " + b + " " + c + " " + d + " " + Animal.MAIN_DOG_NAME);
+```
+There are 2 types of loaders, static and object.
+
+The static loader only permits static values to be affected whereas the object loader only affects the input objects provided in the argument. Do note that if each object has a specific path leading to the object:
+i.e. 
+```
+DogA:
+  name: "A"
+  say: "BARK!"
+  age: 10
+DogB:
+  name: "b"
+  say: "BARK!"
+  age: 10
+```
+Then you will need to use #loadObjectPathPairThenSave. 
 
