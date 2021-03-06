@@ -1,4 +1,4 @@
-## GUI
+## GUI (DEPRECATED)
 There are 4 features that you can use to customise your GUI.
 
 **1. InventoryBuilder**
